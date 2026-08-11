@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: meridian-backend
+  namespace: meridian
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: meridian-backend
+
+  template:
+    metadata:
+      labels:
+        app: meridian-backend
+
+    spec:
+      serviceAccountName: meridian-backend
+
+      containers:
+        - name: backend
+          image: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-backend:63972129fe30a6483e0a80e10d3127b44d2de532
+
+          ports:
+            - containerPort: 8080
+
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://meridian-commerce-dev-mysql.c7sg2cg8yfde.ap-south-1.rds.amazonaws.com:3306/organica"
+
+            - name: SPRING_CONFIG_IMPORT
+              value: "optional:configtree:/mnt/secrets-store/"
+
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
+
+            - name: RAZORPAY_KEY_ID
+              value: "local_test_key"
+
+            - name: RAZORPAY_KEY_SECRET
+              value: "local_test_secret"
+
+          volumeMounts:
+            - name: secrets-store
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "768Mi"
+
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "meridian-rds-secret"
