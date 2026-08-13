@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: meridian-frontend
+  namespace: meridian
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: meridian-frontend
+
+  template:
+    metadata:
+      labels:
+        app: meridian-frontend
+
+    spec:
+      containers:
+        - name: frontend
+          image: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-frontend:11de61aa77e22eb843634aeab08c8083e78ac5e4
+
+          ports:
+            - containerPort: 80
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20
+
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "256Mi"

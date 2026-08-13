@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meridian-backend
+  namespace: {{ .Values.namespace }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: meridian-backend
+  template:
+    metadata:
+      labels:
+        app: meridian-backend
+    spec:
+      serviceAccountName: {{ .Values.backend.serviceAccount.name }}
+
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+
+          ports:
+            - containerPort: {{ .Values.backend.service.targetPort }}
+
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: {{ .Values.backend.database.url | quote }}
+
+            - name: SPRING_CONFIG_IMPORT
+              value: "optional:configtree:/mnt/secrets-store/"
+
+            - name: SPRING_JPA_HIBERNATE_DDL_AUTO
+              value: "update"
+
+            - name: RAZORPAY_KEY_ID
+              value: "local_test_key"
+
+            - name: RAZORPAY_KEY_SECRET
+              value: "local_test_secret"
+
+          volumeMounts:
+            - name: secrets-store
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+
+          resources:
+{{ toYaml .Values.backend.resources | indent 12 }}
+
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.secretProvider.name | quote }}

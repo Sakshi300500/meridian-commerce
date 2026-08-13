@@ -1,0 +1,55 @@
+namespace: meridian
+
+frontend:
+  replicaCount: 1
+
+  image:
+    repository: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-frontend
+    tag: "11de61aa77e22eb843634aeab08c8083e78ac5e4"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 80
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+
+backend:
+  replicaCount: 1
+
+  image:
+    repository: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-backend
+    tag: "63972129fe30a6483e0a80e10d3127b44d2de532"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8080
+    targetPort: 8080
+
+  serviceAccount:
+    name: meridian-backend
+
+  database:
+    url: "jdbc:mysql://meridian-commerce-dev-mysql.c7sg2cg8yfde.ap-south-1.rds.amazonaws.com:3306/organica"
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+secretProvider:
+  name: meridian-rds-secret
+  region: ap-south-1
+  secretArn: "arn:aws:secretsmanager:ap-south-1:597437436298:secret:rds!db-d2b13e4b-4dc7-4fe3-8d7b-1833f0b9c613-x0acQS"
