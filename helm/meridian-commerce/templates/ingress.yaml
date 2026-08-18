@@ -1,0 +1,50 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: meridian-ingress
+  namespace: {{ .Values.namespace }}
+
+  annotations:
+    alb.ingress.kubernetes.io/scheme: {{ .Values.ingress.scheme | quote }}
+    alb.ingress.kubernetes.io/target-type: {{ .Values.ingress.targetType | quote }}
+
+    alb.ingress.kubernetes.io/transforms.meridian-backend: >
+      [
+        {
+          "type": "url-rewrite",
+          "urlRewriteConfig": {
+            "rewrites": [
+              {
+                "regex": "^\\/api\\/?(.*)$",
+                "replace": "/$1"
+              }
+            ]
+          }
+        }
+      ]
+
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+
+  rules:
+    - http:
+        paths:
+
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: meridian-backend
+                port:
+                  number: {{ .Values.backend.service.port }}
+
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: meridian-frontend
+                port:
+                  number: {{ .Values.frontend.service.port }}
+{{- end }}

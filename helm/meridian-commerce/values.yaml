@@ -27,7 +27,7 @@ backend:
 
   image:
     repository: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-backend
-    tag: "63972129fe30a6483e0a80e10d3127b44d2de532"
+    tag: "c6110c96aa844f4352f8a96c065d6a80e1af5076"
     pullPolicy: IfNotPresent
 
   service:
@@ -75,3 +75,9 @@ podDisruptionBudget:
   backend:
     enabled: false
     minAvailable: 1
+
+ingress:
+  enabled: true
+  className: alb
+  scheme: internet-facing
+  targetType: ip

@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: meridian-backend
   namespace: {{ .Values.namespace }}
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: /actuator/health
 spec:
   type: {{ .Values.backend.service.type }}
   selector:
