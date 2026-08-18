@@ -53,3 +53,25 @@ secretProvider:
   name: meridian-rds-secret
   region: ap-south-1
   secretArn: "arn:aws:secretsmanager:ap-south-1:597437436298:secret:rds!db-d2b13e4b-4dc7-4fe3-8d7b-1833f0b9c613-x0acQS"
+
+autoscaling:
+  frontend:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+
+  backend:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 3
+    targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  frontend:
+    enabled: false
+    minAvailable: 1
+
+  backend:
+    enabled: false
+    minAvailable: 1
