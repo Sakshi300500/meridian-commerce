@@ -1,0 +1,130 @@
+# Lightweight monitoring configuration for Meridian Commerce EKS
+
+# We are not scraping these managed control-plane components in this lab.
+kubeEtcd:
+  enabled: false
+
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+defaultRules:
+  create: true
+  rules:
+    etcd: false
+    kubeControllerManager: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+
+
+# -------------------------
+# Prometheus
+# -------------------------
+prometheus:
+  enabled: true
+
+  prometheusSpec:
+    replicas: 1
+
+    # Keep metrics only for 2 days to reduce disk/memory usage in this lab.
+    retention: 2d
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 400m
+        memory: 512Mi
+
+    # Allow Prometheus to discover ServiceMonitors across namespaces.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+
+
+# -------------------------
+# Grafana
+# -------------------------
+grafana:
+  enabled: true
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  persistence:
+    enabled: false
+
+  service:
+    type: ClusterIP
+
+
+# -------------------------
+# Alertmanager
+# -------------------------
+alertmanager:
+  enabled: true
+
+  alertmanagerSpec:
+    replicas: 1
+    retention: 24h
+
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
+
+
+# -------------------------
+# Prometheus Operator
+# -------------------------
+prometheusOperator:
+  admissionWebhooks:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 80Mi
+    limits:
+      cpu: 150m
+      memory: 160Mi
+
+
+# -------------------------
+# Kubernetes object metrics
+kubeStateMetrics:
+  enabled: true
+# -------------------------
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+
+# -------------------------
+# Node metrics
+# -------------------------
+nodeExporter:
+  enabled: false
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

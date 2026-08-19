@@ -32,6 +32,9 @@ spec:
 
             - name: SPRING_JPA_HIBERNATE_DDL_AUTO
               value: "update"
+           
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,prometheus"
 
             - name: RAZORPAY_KEY_ID
               value: "local_test_key"
