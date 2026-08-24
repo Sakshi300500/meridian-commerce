@@ -27,7 +27,7 @@ backend:
 
   image:
     repository: 597437436298.dkr.ecr.ap-south-1.amazonaws.com/meridian-backend
-    tag: "c6110c96aa844f4352f8a96c065d6a80e1af5076"
+    tag: "3ffc68d40e38f63c28cc274d25b44375a65a246b"
     pullPolicy: IfNotPresent
 
   service:

@@ -11,3 +11,7 @@ terraform/*.tfvars.json
 
 # Terraform plan files
 terraform/*.tfplan
+
+# Kubernetes secrets
+**/*secret*.yaml
+**/*secret*.yml

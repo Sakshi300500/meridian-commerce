@@ -75,6 +75,9 @@ alertmanager:
     replicas: 1
     retention: 24h
 
+    secrets:
+      - alertmanager-gmail
+
     resources:
       requests:
         cpu: 25m
@@ -83,6 +86,22 @@ alertmanager:
         cpu: 100m
         memory: 128Mi
 
+  config:
+    global:
+      resolve_timeout: 5m
+      smtp_smarthost: 'smtp.gmail.com:587'
+      smtp_from: 'meridian.alertmanager@gmail.com'
+      smtp_auth_username: 'meridian.alertmanager@gmail.com'
+      smtp_auth_password_file: '/etc/alertmanager/secrets/alertmanager-gmail/password'
+
+    route:
+      receiver: 'email'
+
+    receivers:
+      - name: 'email'
+        email_configs:
+          - to: 'meridian.alertmanager@gmail.com'
+            send_resolved: true
 
 # -------------------------
 # Prometheus Operator

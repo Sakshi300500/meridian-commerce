@@ -1,0 +1,111 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+
+metadata:
+  name: meridian-backend-alerts
+  namespace: {{ .Values.namespace }}
+  labels:
+    release: monitoring
+
+spec:
+  groups:
+    - name: meridian-backend.rules
+      rules:
+
+        # 1. High CPU
+        - alert: HighBackendCPU
+          expr: |
+            (
+              sum(rate(container_cpu_usage_seconds_total{
+                namespace="{{ .Values.namespace }}",
+                pod=~"meridian-backend-.*",
+                container="backend"
+              }[5m]))
+              /
+              sum(kube_pod_container_resource_requests{
+                namespace="{{ .Values.namespace }}",
+                pod=~"meridian-backend-.*",
+                container="backend",
+                resource="cpu"
+              })
+            ) * 100 > 80
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backend CPU usage is high"
+            description: "Backend CPU usage has remained above 80% of requested CPU for 5 minutes."
+
+        # 2. High Memory
+        - alert: HighBackendMemory
+          expr: |
+            (
+              sum(container_memory_working_set_bytes{
+                namespace="{{ .Values.namespace }}",
+                pod=~"meridian-backend-.*",
+                container="backend"
+              })
+              /
+              sum(kube_pod_container_resource_requests{
+                namespace="{{ .Values.namespace }}",
+                pod=~"meridian-backend-.*",
+                container="backend",
+                resource="memory"
+              })
+            ) * 100 > 85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backend memory usage is high"
+            description: "Backend memory usage has remained above 85% of requested memory for 5 minutes."
+
+        # 3. High application latency
+        - alert: HighBackendLatency
+          expr: |
+            (
+              sum(rate(http_server_requests_seconds_sum{
+                namespace="{{ .Values.namespace }}",
+                job="meridian-backend"
+              }[5m]))
+              /
+              sum(rate(http_server_requests_seconds_count{
+                namespace="{{ .Values.namespace }}",
+                job="meridian-backend"
+              }[5m]))
+            ) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backend response latency is high"
+            description: "Average backend response latency has remained above 500 ms for 5 minutes."
+
+        # 4. Backend unavailable
+        - alert: BackendUnavailable
+          expr: |
+            kube_deployment_status_replicas_available{
+              namespace="{{ .Values.namespace }}",
+              deployment="meridian-backend"
+            } < 1
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Backend is unavailable"
+            description: "The backend Deployment has no available replicas."
+
+        # 5. Backend pod Pending
+        - alert: BackendPodPending
+          expr: |
+            sum(kube_pod_status_phase{
+              namespace="{{ .Values.namespace }}",
+              pod=~"meridian-backend-.*",
+              phase="Pending"
+            }) > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Backend pod is Pending"
+            description: "A backend pod has remained Pending for more than 5 minutes."

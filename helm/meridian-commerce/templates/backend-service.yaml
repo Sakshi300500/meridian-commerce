@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: meridian-backend
   namespace: {{ .Values.namespace }}
+  labels:
+    app: meridian-backend
   annotations:
     alb.ingress.kubernetes.io/healthcheck-path: /actuator/health
 spec:
@@ -10,5 +12,6 @@ spec:
   selector:
     app: meridian-backend
   ports:
-    - port: {{ .Values.backend.service.port }}
+    - name: http
+      port: {{ .Values.backend.service.port }}
       targetPort: {{ .Values.backend.service.targetPort }}

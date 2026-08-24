@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: email-alerts
+  namespace: monitoring
+spec:
+  route:
+    receiver: email
+    matchers:
+      - name: alertname
+        matchType: "=~"
+        value: ".+"
+
+  receivers:
+    - name: email
+      emailConfigs:
+        - to: "meridian.alertmanager@gmail.com"
+          from: "meridian.alertmanager@gmail.com"
+          smarthost: "smtp.gmail.com:587"
+          authUsername: "meridian.alertmanager@gmail.com"
+          authPassword:
+            name: alertmanager-gmail
+            key: password
+          sendResolved: true
